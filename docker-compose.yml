@@ -64,6 +64,17 @@ services:
       - mqtt5
     restart: unless-stopped
 
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    ports:
+      - "9443:9443"
+      - "9000:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer-data:/data
+    restart: unless-stopped
+
 networks:
   default:
     name: mqtt5-network
@@ -71,3 +82,4 @@ networks:
 volumes:
   influxdb-data:
   influxdb-config:
+  portainer-data:
