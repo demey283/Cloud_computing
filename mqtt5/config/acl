@@ -1,0 +1,12 @@
+# Toegangsrechten per MQTT-gebruiker (least privilege).
+# Wordt door start.sh naar /mosquitto/data/acl gekopieerd met veilige bestandsrechten.
+
+# Het weerstation mag enkel metingen en zijn status publiceren.
+user weerstation
+topic write weer/#
+
+# Node-RED leest alle metingen en publiceert enkel fouten en alarmen.
+user nodered
+topic read weer/#
+topic write weer/fouten
+topic write weer/alarm

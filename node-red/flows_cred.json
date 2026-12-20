@@ -1,0 +1,6 @@
+{
+    "5c080e20414911d2": {
+        "user": "nodered",
+        "password": "${MQTT_NODERED_PASSWORD}"
+    }
+}

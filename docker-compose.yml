@@ -5,10 +5,15 @@ services:
     ports:
       - "1883:1883"
       - "9001:9001"
+    entrypoint: ["sh", "/mosquitto/init/start.sh"]
     volumes:
       - ./mqtt5/config:/mosquitto/config:ro
+      - ./mqtt5/init:/mosquitto/init:ro
       - mqtt5-data:/mosquitto/data
       - mqtt5-log:/mosquitto/log
+    environment:
+      - MQTT_WEERSTATION_PASSWORD=${MQTT_WEERSTATION_PASSWORD:?Zet MQTT_WEERSTATION_PASSWORD in .env}
+      - MQTT_NODERED_PASSWORD=${MQTT_NODERED_PASSWORD:?Zet MQTT_NODERED_PASSWORD in .env}
     restart: unless-stopped
 
   node-red:
@@ -25,6 +30,9 @@ services:
       - INFLUXDB_ORG=${INFLUXDB_ORG:-vives}
       - INFLUXDB_BUCKET=${INFLUXDB_BUCKET:-weerstation}
       - INFLUXDB_TOKEN=${INFLUXDB_TOKEN:?Zet INFLUXDB_TOKEN in .env (zie .env.example)}
+      - MQTT_NODERED_PASSWORD=${MQTT_NODERED_PASSWORD:?Zet MQTT_NODERED_PASSWORD in .env}
+      - NODERED_ADMIN_USER=${NODERED_ADMIN_USER:-admin}
+      - NODERED_ADMIN_PASSWORD=${NODERED_ADMIN_PASSWORD:?Zet NODERED_ADMIN_PASSWORD in .env}
     depends_on:
       - mqtt5
       - influxdb
@@ -56,6 +64,8 @@ services:
     environment:
       - MQTT_HOST=mqtt5
       - MQTT_PORT=1883
+      - MQTT_USER=weerstation
+      - MQTT_PASSWORD=${MQTT_WEERSTATION_PASSWORD:?Zet MQTT_WEERSTATION_PASSWORD in .env}
       - MQTT_TOPIC_PREFIX=weer
       - STATION_ID=kortrijk-01
       - STATION_TZ=Europe/Brussels
@@ -77,7 +87,7 @@ services:
     environment:
       - TZ=Europe/Brussels
       - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-${INFLUXDB_ADMIN_PASSWORD}}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?Zet GRAFANA_ADMIN_PASSWORD in .env}
       - GF_USERS_ALLOW_SIGN_UP=false
       - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/weerstation.json
       - INFLUXDB_ORG=${INFLUXDB_ORG:-vives}
@@ -93,6 +103,12 @@ services:
     ports:
       - "9443:9443"
       - "9000:9000"
+    # Bij de eerste start wordt gebruiker "admin" aangemaakt met PORTAINER_PWD uit .env,
+    # zodat Portainer niet in de 5-minuten-setup blijft hangen na een automatische deploy.
+    command: --admin-password-file /run/portainer_admin_password
+    configs:
+      - source: portainer_admin_password
+        target: /run/portainer_admin_password
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - portainer-data:/data
@@ -109,3 +125,7 @@ volumes:
   portainer-data:
   mqtt5-data:
   mqtt5-log:
+
+configs:
+  portainer_admin_password:
+    content: ${PORTAINER_PWD:?Zet PORTAINER_PWD in .env}

@@ -41,7 +41,9 @@ module.exports = {
      * node-red from being able to decrypt your existing credentials and they will be
      * lost.
      */
-    //credentialSecret: "a-secret-key",
+    // Credentials niet versleutelen: flows_cred.json bevat enkel verwijzingen naar
+    // omgevingsvariabelen (bv. "${MQTT_NODERED_PASSWORD}"), de echte waarden staan in .env.
+    credentialSecret: false,
 
     /** By default, the flow JSON will be formatted over multiple lines making
      * it easier to compare changes when using version control.
@@ -75,14 +77,24 @@ module.exports = {
     /** To password protect the Node-RED editor and admin API, the following
      * property can be used. See https://nodered.org/docs/security.html for details.
      */
-    //adminAuth: {
-    //    type: "credentials",
-    //    users: [{
-    //        username: "admin",
-    //        password: "$2a$08$zZWtXTja0fB1pzD4sHCMyOCMYz2Z6dNbM6tl8sJogENOMcxWV9DN.",
-    //        permissions: "*"
-    //    }]
-    //},
+    // Editor-login (bonus beveiliging): gebruiker en wachtwoord komen uit .env
+    // (NODERED_ADMIN_USER / NODERED_ADMIN_PASSWORD). Zonder wachtwoord blijft de editor open.
+    adminAuth: process.env.NODERED_ADMIN_PASSWORD ? {
+        type: "credentials",
+        users: function (username) {
+            const gebruiker = process.env.NODERED_ADMIN_USER || "admin";
+            return Promise.resolve(username === gebruiker ? { username, permissions: "*" } : null);
+        },
+        authenticate: function (username, password) {
+            const crypto = require("crypto");
+            const gebruiker = process.env.NODERED_ADMIN_USER || "admin";
+            const verwacht = Buffer.from(process.env.NODERED_ADMIN_PASSWORD);
+            const gegeven = Buffer.from(String(password || ""));
+            const ok = username === gebruiker && verwacht.length === gegeven.length &&
+                crypto.timingSafeEqual(verwacht, gegeven);
+            return Promise.resolve(ok ? { username, permissions: "*" } : null);
+        }
+    } : undefined,
 
     /** The following property can be used to enable HTTPS
      * This property can be either an object, containing both a (private) key

@@ -25,6 +25,8 @@ import paho.mqtt.client as mqtt
 
 BROKER = os.getenv("MQTT_HOST", "mqtt5")
 PORT = int(os.getenv("MQTT_PORT", "1883"))
+MQTT_USER = os.getenv("MQTT_USER")              # leeg = anoniem (enkel als de broker dat toelaat)
+MQTT_PASSWORD = os.getenv("MQTT_PASSWORD")
 PREFIX = os.getenv("MQTT_TOPIC_PREFIX", "weer")
 STATION = os.getenv("STATION_ID", "kortrijk-01")
 INTERVAL = float(os.getenv("INTERVAL", "5"))           # seconden tussen metingen
@@ -150,6 +152,8 @@ def main():
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"weerstation-{STATION}")
     client.on_connect = on_connect
     client.on_disconnect = on_disconnect
+    if MQTT_USER:
+        client.username_pw_set(MQTT_USER, MQTT_PASSWORD)
     client.will_set(TOPIC_STATUS, "offline", qos=1, retain=True)
     client.reconnect_delay_set(min_delay=1, max_delay=10)
 

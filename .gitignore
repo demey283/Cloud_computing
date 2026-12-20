@@ -9,6 +9,6 @@ node-red/node_modules/
 node-red/.npm/
 node-red/lib/
 node-red/.config.*
+# flows_cred.json staat WEL in git: het bevat enkel ${...}-verwijzingen naar .env
 node-red/.sessions.json
-node-red/flows_cred.json
 
