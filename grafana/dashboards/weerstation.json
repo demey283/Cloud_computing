@@ -1,0 +1,639 @@
+{
+  "uid": "weerstation-kortrijk-01",
+  "title": "Weerstation kortrijk-01",
+  "description": "Live weerwaarden, gemiddelden over 1 u en 24 u, grafieken en datakwaliteit (InfluxDB 2 + Node-RED)",
+  "tags": ["weerstation", "iot", "influxdb", "vives"],
+  "timezone": "Europe/Brussels",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "editable": true,
+  "graphTooltip": 1,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": ["5s", "10s", "30s", "1m", "5m"]
+  },
+  "panels": [
+    {
+      "id": 100,
+      "type": "row",
+      "title": "🌦️ Live Metingen — kortrijk-01",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
+    },
+    {
+      "id": 1,
+      "type": "gauge",
+      "title": "Temperatuur nu",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 6, "w": 5, "x": 0, "y": 1 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "min": -10,
+          "max": 40,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "light-blue", "value": null },
+              { "color": "green", "value": 5 },
+              { "color": "yellow", "value": 20 },
+              { "color": "red", "value": 28 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"temperatuur\" and r._field == \"waarde\")\n  |> last()"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "gauge",
+      "title": "Luchtvochtigheid nu",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 6, "w": 5, "x": 5, "y": 1 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "orange", "value": null },
+              { "color": "green", "value": 30 },
+              { "color": "light-blue", "value": 85 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"luchtvochtigheid\" and r._field == \"waarde\")\n  |> last()"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "gauge",
+      "title": "Windsnelheid nu",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 6, "w": 5, "x": 10, "y": 1 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocitykmh",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 39 },
+              { "color": "red", "value": 60 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"wind\" and r._field == \"snelheid\")\n  |> last()"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Regen nu",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 6, "w": 3, "x": 15, "y": 1 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": " mm/u",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "light-blue", "value": 0.1 },
+              { "color": "red", "value": 7.6 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"regen\" and r._field == \"mm_per_uur\")\n  |> last()"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Huidige toestand",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 1 },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: -5m)\n  |> filter(fn: (r) =>\n      (r._measurement == \"temperatuur\" and (r._field == \"gevoelstemperatuur\" or r._field == \"dauwpunt\")) or\n      (r._measurement == \"wind\" and (r._field == \"windrichting\" or r._field == \"beaufort\" or r._field == \"beaufort_omschrijving\")) or\n      (r._measurement == \"regen\" and r._field == \"intensiteit\"))\n  |> last()\n  |> map(fn: (r) => ({\n      volgorde: if r._field == \"gevoelstemperatuur\" then 1 else if r._field == \"dauwpunt\" then 2\n                else if r._field == \"windrichting\" then 3 else if r._field == \"beaufort\" then 4\n                else if r._field == \"beaufort_omschrijving\" then 5 else 6,\n      Grootheid: if r._field == \"gevoelstemperatuur\" then \"Gevoelstemperatuur\"\n                 else if r._field == \"dauwpunt\" then \"Dauwpunt\"\n                 else if r._field == \"windrichting\" then \"Windrichting\"\n                 else if r._field == \"beaufort\" then \"Windkracht\"\n                 else if r._field == \"beaufort_omschrijving\" then \"Wind\"\n                 else \"Neerslag\",\n      Waarde: if r._field == \"gevoelstemperatuur\" or r._field == \"dauwpunt\" then string(v: r._value) + \" °C\"\n              else if r._field == \"beaufort\" then string(v: r._value) + \" Bft\"\n              else string(v: r._value)\n  }))\n  |> group()\n  |> sort(columns: [\"volgorde\"])\n  |> keep(columns: [\"Grootheid\", \"Waarde\"])"
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "type": "row",
+      "title": "📊 Gemiddelden (1 uur & 24 uur)",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 7 }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Gem. temperatuur · 1 u",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 8 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "color": { "mode": "fixed", "fixedColor": "green" }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == \"temperatuur\" and r._field == \"waarde\")\n  |> mean()"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Gem. luchtvochtigheid · 1 u",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 8 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "color": { "mode": "fixed", "fixedColor": "green" }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == \"luchtvochtigheid\" and r._field == \"waarde\")\n  |> mean()"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Gem. wind · 1 u",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 8 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocitykmh",
+          "decimals": 1,
+          "color": { "mode": "fixed", "fixedColor": "green" }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == \"wind\" and r._field == \"snelheid\")\n  |> mean()"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Gem. regen · 1 u",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 8 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": " mm/u",
+          "decimals": 2,
+          "color": { "mode": "fixed", "fixedColor": "green" }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == \"regen\" and r._field == \"mm_per_uur\")\n  |> mean()"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Gem. temperatuur · 24 u",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 12 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "color": { "mode": "fixed", "fixedColor": "orange" }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: -24h)\n  |> filter(fn: (r) => r._measurement == \"temperatuur\" and r._field == \"waarde\")\n  |> mean()"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Gem. luchtvochtigheid · 24 u",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 12 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "color": { "mode": "fixed", "fixedColor": "orange" }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: -24h)\n  |> filter(fn: (r) => r._measurement == \"luchtvochtigheid\" and r._field == \"waarde\")\n  |> mean()"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Gem. wind · 24 u",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 12 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocitykmh",
+          "decimals": 1,
+          "color": { "mode": "fixed", "fixedColor": "orange" }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: -24h)\n  |> filter(fn: (r) => r._measurement == \"wind\" and r._field == \"snelheid\")\n  |> mean()"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Gem. regen · 24 u",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 12 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": " mm/u",
+          "decimals": 2,
+          "color": { "mode": "fixed", "fixedColor": "orange" }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: -24h)\n  |> filter(fn: (r) => r._measurement == \"regen\" and r._field == \"mm_per_uur\")\n  |> mean()"
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "type": "row",
+      "title": "📈 Verloop in de tijd",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 16 }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Temperatuur, gevoelstemperatuur en dauwpunt",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 17 },
+      "options": {
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "mean", "min", "max"] },
+        "tooltip": { "mode": "multi" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"temperatuur\" and (r._field == \"waarde\" or r._field == \"gevoelstemperatuur\" or r._field == \"dauwpunt\"))\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> yield(name: \"mean\")"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Luchtvochtigheid",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 17 },
+      "options": {
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "mean", "min", "max"] },
+        "tooltip": { "mode": "single" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"luchtvochtigheid\" and r._field == \"waarde\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> yield(name: \"mean\")"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Windsnelheid",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 25 },
+      "options": {
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "mean", "max"] },
+        "tooltip": { "mode": "single" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocitykmh",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"wind\" and r._field == \"snelheid\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> yield(name: \"mean\")"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Neerslag",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 25 },
+      "options": {
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "mean", "max"] },
+        "tooltip": { "mode": "single" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": " mm/u",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "fillOpacity": 30,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"regen\" and r._field == \"mm_per_uur\")\n  |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false)\n  |> yield(name: \"max\")"
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "type": "row",
+      "title": "🧹 Datakwaliteit (Node-RED validatie)",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 33 }
+    },
+    {
+      "id": 18,
+      "type": "gauge",
+      "title": "Afgewezen · laatste uur",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 8, "w": 5, "x": 0, "y": 34 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 50,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 10 },
+              { "color": "red", "value": 25 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "fout = from(bucket: \"weerstation\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == \"fouten\" and r._field == \"aantal\")\n  |> group() |> count() |> set(key: \"soort\", value: \"fout\")\nok = from(bucket: \"weerstation\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => (r._measurement == \"temperatuur\" and r._field == \"waarde\") or (r._measurement == \"luchtvochtigheid\" and r._field == \"waarde\") or (r._measurement == \"wind\" and r._field == \"snelheid\") or (r._measurement == \"regen\" and r._field == \"mm_per_uur\"))\n  |> group() |> count() |> set(key: \"soort\", value: \"ok\")\nunion(tables: [fout, ok])\n  |> group()\n  |> pivot(rowKey: [\"_start\"], columnKey: [\"soort\"], valueColumn: \"_value\")\n  |> map(fn: (r) => ({_time: r._start, _value: 100.0 * float(v: r.fout) / float(v: r.fout + r.ok)}))"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Afgewezen metingen per minuut (per reden)",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 8, "w": 11, "x": 5, "y": 34 },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "multi" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "stacking": { "mode": "normal", "group": "A" }
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"fouten\" and r._field == \"aantal\")\n  |> group(columns: [\"reden\"])\n  |> aggregateWindow(every: 1m, fn: sum, createEmpty: false)\n  |> yield(name: \"sum\")"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "table",
+      "title": "Afgewezen per sensor en reden · 24 u",
+      "datasource": { "type": "influxdb", "uid": "influxdb-weerstation" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 34 },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"weerstation\")\n  |> range(start: -24h)\n  |> filter(fn: (r) => r._measurement == \"fouten\" and r._field == \"aantal\")\n  |> group(columns: [\"sensor\", \"reden\"])\n  |> sum()\n  |> group()\n  |> keep(columns: [\"sensor\", \"reden\", \"_value\"])\n  |> rename(columns: {sensor: \"Sensor\", reden: \"Reden\", _value: \"Aantal\"})\n  |> sort(columns: [\"Aantal\"], desc: true)"
+        }
+      ]
+    }
+  ]
+}

@@ -11,9 +11,11 @@ flowchart LR
     P["Python Weerstation<br/>(weerstation)"] -->|MQTT| M["Eclipse Mosquitto<br/>(mqtt5 :1883 / :9001)"]
     M -->|Subscribe| N["Node-RED<br/>(:1880)<br/>Validatie & Filtering"]
     N -->|Enkel geldige metingen| I["InfluxDB 2<br/>(:8086)<br/>Opslag & Dashboard"]
+    I -->|Flux queries| G["Grafana<br/>(:3000)<br/>Geavanceerd Dashboard"]
     PT["Portainer CE<br/>(:9443 / :9000)"] -.->|Beheer via docker.sock| M
     PT -.-> N
     PT -.-> I
+    PT -.-> G
     PT -.-> P
 ```
 
@@ -27,6 +29,7 @@ Alle containers draaien op een gedeeld Docker-netwerk (`mqtt5-network`) en worde
 | `mqtt5` | `eclipse-mosquitto:2` | `1883`, `9001` | Lokale MQTT-broker (TCP + WebSockets) |
 | `node-red` | `nodered/node-red:latest` | `1880` | Verwerkt, valideert en filtert MQTT-berichten voor opslag |
 | `influxdb` | `influxdb:2` | `8086` | Tijdreeksdatabase + dashboard (live, 1u en 24u gemiddelden) |
+| `grafana` | `grafana/grafana:latest` | `3000` | Geautomatiseerd monitoring- en weerstationdashboard (via Flux) |
 | `portainer` | `portainer/portainer-ce:latest` | `9443`, `9000` | Centraal container- en stackbeheer |
 
 ---
@@ -54,6 +57,7 @@ Alle containers draaien op een gedeeld Docker-netwerk (`mqtt5-network`) en worde
 4. Open de webinterfaces:
    - **Node-RED:** `http://localhost:1880`
    - **InfluxDB:** `http://localhost:8086`
+   - **Grafana:** `http://localhost:3000`
    - **Portainer:** `https://localhost:9443` (of `http://localhost:9000`)
 
 ---
@@ -82,7 +86,13 @@ Node-RED abonneert op de MQTT-topics van Mosquitto, valideert elke meting via ze
   docker exec influxdb bash /docker-entrypoint-initdb.d/01-dashboard.sh
   ```
 
-### 4. Containerbeheer (`portainer`)
+### 4. Geavanceerde visualisatie (`grafana/`)
+- Grafana wordt volledig automatisch geprovisioneerd via `grafana/provisioning/` (Infrastructure as Code):
+  - **Datasource** (`grafana/provisioning/datasources/influxdb.yml`): verbindt automatisch met InfluxDB 2 via Flux met de omgevingsvariabelen uit `.env`.
+  - **Dashboard** (`grafana/dashboards/weerstation.json`): wordt automatisch ingeladen en ingesteld als standaard startpagina, inclusief live meters, 1u/24u gemiddelden, tijdreeksen en datakwaliteit (afgewezen metingen).
+- Inloggen kan met `GRAFANA_ADMIN_USER` (standaard `admin`) en `GRAFANA_ADMIN_PASSWORD` (valt terug op `INFLUXDB_ADMIN_PASSWORD`).
+
+### 5. Containerbeheer (`portainer`)
 Portainer CE draait mee in `docker-compose.yml` met toegang tot `/var/run/docker.sock` en een persistent volume (`portainer-data`), zodat alle containers, logs, volumes en netwerken centraal beheerd kunnen worden.
 
 ---
