@@ -22,7 +22,11 @@ services:
     ports:
       - "1880:1880"
     volumes:
-      - ./node-red:/data
+      - node-red-data:/data
+      - ./node-red/flows.json:/data/flows.json:ro
+      - ./node-red/flows_cred.json:/data/flows_cred.json:ro
+      - ./node-red/package.json:/data/package.json:ro
+      - ./node-red/settings.js:/data/settings.js:ro
     environment:
       - TZ=Europe/Brussels
       - INFLUXDB_URL=http://influxdb:8086
@@ -118,6 +122,7 @@ networks:
     name: mqtt5-network
 
 volumes:
+  node-red-data:
   influxdb-data:
   influxdb-config:
   grafana-data:
