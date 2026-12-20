@@ -108,6 +108,8 @@ jobs:
               mv .env.tmp .env
               echo "$sleutel: overschreven door GitHub Secret/Variable"
             fi
+            # Een lege omgevingsvariabele zou bij Docker Compose voorrang krijgen op .env
+            unset "$sleutel"
           done
           # Controle: alle verplichte variabelen moeten ingevuld zijn
           docker compose config --quiet

@@ -145,6 +145,8 @@ weer/# → Soort bericht ─┬─ weer/status        → Stationstatus (groen/r
 
 **Enkel correcte metingen in de databank.** Geldige metingen gaan naar de measurements `temperatuur`, `luchtvochtigheid`, `wind` en `regen`. Afgewezen metingen komen daar nooit in terecht. Ze worden apart bijgehouden in measurement `fouten` (tags: sensor en reden, géén meetwaarde als getal), zodat het dashboard de datakwaliteit kan tonen zonder de meetdata te vervuilen.
 
+**Flow als code.** `flows.json`, `flows_cred.json`, `settings.js` en `package.json` worden alleen-lezen in de container gekoppeld; de rest van `/data` staat in de volume `node-red-data`. De flow in git is dus altijd wat er draait. Een wijziging in de editor wordt daardoor niet bewaard: exporteer ze naar `node-red/flows.json` en push ze.
+
 ### 3. Opslag & visualisatie (`influxdb/`)
 
 - Bij de eerste opstart maakt InfluxDB automatisch de organisatie (`vives`), de bucket (`weerstation`, retentie 30 d) en de API-token aan.
@@ -265,4 +267,21 @@ De pipeline staat in [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml) 
 ### Geslaagde CI/CD-run (build + deploy naar de studenten-VM)
 ![GitHub Actions run](docs/screenshots/github-actions-run.png)
 
-Screenshots van de Node-RED-flow, het InfluxDB-dashboard, Grafana en Portainer komen in [docs/screenshots/](docs/screenshots/).
+### Node-RED-flow
+Validatie, spike-filter, afgeleide waarden en alarmen. Onder de nodes staan de live tellers (geldig/afgewezen per reden, geschreven naar InfluxDB).
+
+![Node-RED flow](docs/screenshots/NodeRed_flow.png)
+
+### InfluxDB-dashboard
+Live meters, gemiddelden over 1 uur (groen) en 24 uur (oranje), grafieken en datakwaliteit.
+
+![InfluxDB dashboard](docs/screenshots/InfluxDB_dashboard.png)
+
+### Grafana-dashboard (bonus 1)
+
+![Grafana dashboard](docs/screenshots/grafana_dashboard.png)
+
+### Portainer
+Alle containers van de stack `cloud_computing` draaien.
+
+![Portainer](docs/screenshots/portainer_overview.png)
