@@ -14,6 +14,7 @@ services:
   node-red:
     image: nodered/node-red:latest
     container_name: node-red
+    user: "0:0"
     ports:
       - "1880:1880"
     volumes:
