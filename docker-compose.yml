@@ -1,6 +1,6 @@
 services:
   mqtt5:
-    image: eclipse-mosquitto:2
+    image: eclipse-mosquitto:2.1.2-alpine
     container_name: mqtt5
     ports:
       - "1883:1883"
@@ -17,7 +17,7 @@ services:
     restart: unless-stopped
 
   node-red:
-    image: nodered/node-red:latest
+    image: nodered/node-red:5.0.9
     container_name: node-red
     ports:
       - "1880:1880"
@@ -42,7 +42,7 @@ services:
     restart: unless-stopped
 
   influxdb:
-    image: influxdb:2
+    image: influxdb:2.10.1
     container_name: influxdb
     ports:
       - "8086:8086"
@@ -79,7 +79,7 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.4.0
     container_name: grafana
     ports:
       - "3000:3000"
@@ -101,7 +101,7 @@ services:
     restart: unless-stopped
 
   portainer:
-    image: portainer/portainer-ce:latest
+    image: portainer/portainer-ce:2.45.6
     container_name: portainer
     ports:
       - "9443:9443"

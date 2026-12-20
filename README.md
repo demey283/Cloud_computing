@@ -41,13 +41,15 @@ Alle containers draaien op een eigen Docker-netwerk (`mqtt5-network`) en worden 
 | Service | Image / Build | Poorten | Functie | Login |
 | :--- | :--- | :--- | :--- | :--- |
 | `weerstation` | `./python` (`python:3.12-slim`) | — | Simuleert een weerstation en publiceert metingen via MQTT | MQTT-gebruiker `weerstation` |
-| `mqtt5` | `eclipse-mosquitto:2` | `1883`, `9001` | Lokale MQTT-broker (TCP + WebSockets) | geen anonieme toegang, ACL per gebruiker |
-| `node-red` | `nodered/node-red:latest` | `1880` | Verwerkt, valideert en filtert MQTT-berichten | `NODERED_ADMIN_USER` / `NODERED_ADMIN_PASSWORD` |
-| `influxdb` | `influxdb:2` | `8086` | Tijdreeksdatabase + dashboard (live, 1 u en 24 u) | `INFLUXDB_ADMIN_USER` / `INFLUXDB_ADMIN_PASSWORD` |
-| `grafana` | `grafana/grafana:latest` | `3000` | Uitgebreid dashboard (via Flux) | `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` |
-| `portainer` | `portainer/portainer-ce:latest` | `9443`, `9000` | Centraal container- en stackbeheer | `admin` / `PORTAINER_PWD` |
+| `mqtt5` | `eclipse-mosquitto:2.1.2-alpine` | `1883`, `9001` | Lokale MQTT-broker (TCP + WebSockets) | geen anonieme toegang, ACL per gebruiker |
+| `node-red` | `nodered/node-red:5.0.9` | `1880` | Verwerkt, valideert en filtert MQTT-berichten | `NODERED_ADMIN_USER` / `NODERED_ADMIN_PASSWORD` |
+| `influxdb` | `influxdb:2.10.1` | `8086` | Tijdreeksdatabase + dashboard (live, 1 u en 24 u) | `INFLUXDB_ADMIN_USER` / `INFLUXDB_ADMIN_PASSWORD` |
+| `grafana` | `grafana/grafana:13.4.0` | `3000` | Uitgebreid dashboard (via Flux) | `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` |
+| `portainer` | `portainer/portainer-ce:2.45.6` | `9443`, `9000` | Centraal container- en stackbeheer | `admin` / `PORTAINER_PWD` |
 
 Alle wachtwoorden staan in [.env](.env).
+
+De images staan op een **vaste versie** in plaats van `latest`. Zo haalt elke deploy exact dezelfde versies op, en kan een nieuwe release van een image de stack niet onverwacht breken. Een update gebeurt bewust: versie aanpassen in [docker-compose.yml](docker-compose.yml), lokaal testen en pushen.
 
 ---
 
